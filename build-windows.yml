@@ -1,0 +1,35 @@
+name: Build Windows exe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Create Windows runner and copy game code
+        shell: pwsh
+        run: |
+          flutter create --platforms=windows --project-name indian_rummy app
+          Remove-Item app/lib -Recurse -Force
+          Copy-Item lib app/lib -Recurse
+
+      - name: Build exe
+        shell: pwsh
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build windows --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: indian-rummy-windows
+          path: app/build/windows/x64/runner/Release/
